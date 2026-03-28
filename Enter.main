@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sparkling Glowing Heart</title>
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    background: black;
+    overflow: hidden;
+    cursor: grab;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  #heartContainer {
+    position: absolute;
+    user-select: none;
+  }
+
+  .heartLetter {
+    position: absolute;
+    font-weight: bold;
+    font-size: 16px;
+    color: #ff1a1a;
+    text-shadow: 
+      0 0 5px #ff1a1a,
+      0 0 10px #ff4d4d,
+      0 0 20px #ff8080,
+      0 0 30px #ff9999,
+      0 0 40px #ffb3b3;
+    animation: float 3s infinite alternate, sparkle 2s infinite alternate;
+  }
+
+  @keyframes float {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-6px); }
+  }
+
+  @keyframes sparkle {
+    0% { opacity: 0.3; text-shadow: 0 0 5px #ff1a1a, 0 0 10px #ff4d4d; }
+    50% { opacity: 1; text-shadow: 0 0 10px #ff4d4d, 0 0 20px #ff8080; }
+    100% { opacity: 0.3; text-shadow: 0 0 5px #ff1a1a, 0 0 10px #ff4d4d; }
+  }
+</style>
+</head>
+<body>
+
+<div id="heartContainer"></div>
+
+<script>
+const heartContainer = document.getElementById('heartContainer');
+const letters = "I Love You ";
+const heartPoints = [];
+
+// Parametric heart formula for dense heart shape
+const scale = 15;
+for(let t = 0; t < Math.PI * 2; t += 0.02) {
+    const x = scale * 16 * Math.pow(Math.sin(t),3);
+    const y = -scale * (13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+    heartPoints.push({x, y});
+}
+
+// Fill heart with multiple layers of sparkling letters
+for(let i = 0; i < heartPoints.length; i++) {
+    for(let j = 0; j < 3; j++) {  // more letters for density
+        const span = document.createElement('span');
+        span.className = 'heartLetter';
+        span.textContent = letters[Math.floor(Math.random() * letters.length)];
+        const offsetX = (Math.random() - 0.5) * 12; // slight random jitter
+        const offsetY = (Math.random() - 0.5) * 12;
+        span.style.left = `${heartPoints[i].x + 300 + offsetX}px`;
+        span.style.top = `${heartPoints[i].y + 300 + offsetY}px`;
+        span.style.fontSize = `${12 + Math.random() * 12}px`; // random sizes
+        span.style.animationDuration = `${1.5 + Math.random() * 2.5}s, ${1 + Math.random() * 2}s`; // float + sparkle random
+        heartContainer.appendChild(span);
+    }
+}
+
+// Drag functionality
+let offsetX = 0, offsetY = 0;
+let isDragging = false;
+
+heartContainer.addEventListener('mousedown', (e) => {
+    isDragging = true;
+    offsetX = e.clientX - heartContainer.offsetLeft;
+    offsetY = e.clientY - heartContainer.offsetTop;
+    document.body.style.cursor = 'grabbing';
+});
+
+document.addEventListener('mousemove', (e) => {
+    if (!isDragging) return;
+    heartContainer.style.left = `${e.clientX - offsetX}px`;
+    heartContainer.style.top = `${e.clientY - offsetY}px`;
+});
+
+document.addEventListener('mouseup', () => {
+    isDragging = false;
+    document.body.style.cursor = 'grab';
+});
+</script>
+
+</body> 
+</html>
